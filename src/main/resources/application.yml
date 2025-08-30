@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: car-sharing
+  datasource:
+    url:
+    username:
+    password:
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+    validate-migration-naming: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          lob:
+            non_contextual_creation: true
+    open-in-view: false
+
+security:
+  users:
+  cors:
+    allowed-origins:
+  jwt:
+    issuer: car-sharing
+    expiration-time: 1H
+    secret-key:
+

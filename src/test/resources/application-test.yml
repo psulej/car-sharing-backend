@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: car-sharing-test
+
+security:
+  users:
+    - username: testuser1
+      password: testuser1-secret
+      role: EMPLOYEE
+    - username: testuser2
+      password: testuser2-secret
+      role: EMPLOYEE
+  cors:
+    allowed-origins: http://localhost:3000
+  jwt:
+    issuer: car-sharing-test
+    expiration-time: 1m
+    secret-key: car-sharing-test-secret-key
+
+

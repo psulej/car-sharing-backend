@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: car-sharing-local
+  datasource:
+    url: jdbc:postgresql://localhost:5432/car_sharing
+    username: user
+    password: secret
+
+security:
+  users:
+    - username: johndoe
+      password: johndoe-secret
+      role: EMPLOYEE
+    - username: billsmith
+      password: billsmith-secret
+      role: EMPLOYEE
+  cors:
+    allowed-origins: http://localhost:3000
+  jwt:
+    issuer: car-sharing-local
+    expiration-time: 24H
+    secret-key: car-sharing-secret-key
+
+
