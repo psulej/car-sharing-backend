@@ -30,3 +30,4 @@ security:
     expiration-time: 1H
     secret-key:
 
+

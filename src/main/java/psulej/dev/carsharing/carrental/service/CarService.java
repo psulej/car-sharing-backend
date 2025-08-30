@@ -1,0 +1,78 @@
+package psulej.dev.carsharing.carrental.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import psulej.dev.carsharing.carrental.api.Car;
+import psulej.dev.carsharing.carrental.api.CarRequest;
+import psulej.dev.carsharing.carrental.domain.CarEntity;
+import psulej.dev.carsharing.carrental.domain.CarStatus;
+import psulej.dev.carsharing.carrental.exception.CarNotFoundException;
+import psulej.dev.carsharing.carrental.repository.CarRepository;
+
+@Service
+@RequiredArgsConstructor
+public class CarService {
+
+    private final CarRepository carRepository;
+
+    @Transactional(readOnly = true)
+    public Car getCarById(long carId) {
+        return carRepository.findById(carId)
+                .map(this::map)
+                .orElseThrow(CarNotFoundException::new);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Car> getAllCars(Pageable pageable) {
+        return carRepository.findAll(pageable)
+                .map(this::map);
+    }
+
+    @Transactional
+    public Car addCar(CarRequest request) {
+        CarEntity entity = CarEntity.builder()
+                .brand(request.brand())
+                .model(request.model())
+                .pricePerDay(request.pricePerDay())
+                .status(CarStatus.AVAILABLE)
+                .build();
+
+        return map(carRepository.save(entity));
+    }
+
+    @Transactional
+    public void removeCar(long carId) {
+        CarEntity entity = carRepository.findById(carId)
+                .orElseThrow(CarNotFoundException::new);
+        carRepository.delete(entity);
+    }
+
+    @Transactional
+    public Car markAsRented(long carId) {
+        CarEntity updated = carRepository.findById(carId)
+                .map(car -> car.toBuilder().status(CarStatus.RENTED).build())
+                .orElseThrow(CarNotFoundException::new);
+        return map(carRepository.save(updated));
+    }
+
+    @Transactional
+    public Car markAsAvailable(long carId) {
+        CarEntity updated = carRepository.findById(carId)
+                .map(car -> car.toBuilder().status(CarStatus.AVAILABLE).build())
+                .orElseThrow(CarNotFoundException::new);
+        return map(carRepository.save(updated));
+    }
+
+    private Car map(CarEntity entity) {
+        return new Car(
+                entity.getId(),
+                entity.getBrand(),
+                entity.getModel(),
+                entity.getPricePerDay(),
+                entity.getStatus()
+        );
+    }
+}
