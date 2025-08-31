@@ -17,6 +17,7 @@ import psulej.dev.carsharing.account.security.AuthenticationService;
 import psulej.dev.carsharing.account.security.SecurityConfiguration;
 import psulej.dev.carsharing.carrental.api.Car;
 import psulej.dev.carsharing.carrental.api.CarRequest;
+import psulej.dev.carsharing.carrental.api.CarSearchCriteria;
 import psulej.dev.carsharing.carrental.domain.CarStatus;
 import psulej.dev.carsharing.carrental.service.CarService;
 import psulej.dev.carsharing.config.SerializationConfiguration;
@@ -51,12 +52,12 @@ class CarControllerTest {
 
     @Test
     void shouldReturnOkStatusCodeAndPageOfCars() throws Exception {
-        when(carService.getAllCars(any())).thenReturn(
+        when(carService.getCarsPage(any(), any())).thenReturn(
                 new PageImpl<>(
                         List.of(
                                 Car.builder().carId(1L).brand("BMW").model("X5").pricePerDay(new BigDecimal("300.0")).status(CarStatus.AVAILABLE).build(),
-                                Car.builder().carId(2L).brand("Audi").model("A4").pricePerDay(new BigDecimal("250.0")).status(CarStatus.RENTED).build(),
-                                Car.builder().carId(3L).brand("Mercedes").model("CLA").pricePerDay(new BigDecimal("200.0")).status(CarStatus.AVAILABLE).build()
+                                Car.builder().carId(2L).brand("BMW").model("X4").pricePerDay(new BigDecimal("250.0")).status(CarStatus.RENTED).build(),
+                                Car.builder().carId(3L).brand("BMW").model("X3").pricePerDay(new BigDecimal("200.0")).status(CarStatus.AVAILABLE).build()
                         ),
                         PageRequest.of(0, 3),
                         20
@@ -64,7 +65,7 @@ class CarControllerTest {
         );
 
         mockMvc.perform(
-                        get("/api/cars?page=0&size=3")
+                        get("/api/cars?page=0&size=3&phrase=BMW")
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 )
@@ -82,15 +83,15 @@ class CarControllerTest {
                             },
                             {
                               "carId": 2,
-                              "brand": "Audi",
-                              "model": "A4",
+                              "brand": "BMW",
+                              "model": "X4",
                               "pricePerDay": "250.0",
                               "status": "RENTED"
                             },
                             {
                               "carId": 3,
-                              "brand": "Mercedes",
-                              "model": "CLA",
+                              "brand": "BMW",
+                              "model": "X3",
                               "pricePerDay": "200.0",
                               "status": "AVAILABLE"
                             }
@@ -105,7 +106,7 @@ class CarControllerTest {
                         """
                 ));
 
-        verify(carService).getAllCars(PageRequest.of(0, 3, Sort.unsorted()));
+        verify(carService).getCarsPage(new CarSearchCriteria("BMW"), PageRequest.of(0, 3, Sort.unsorted()));
     }
 
     @Test

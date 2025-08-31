@@ -8,6 +8,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import psulej.dev.carsharing.carrental.api.Car;
 import psulej.dev.carsharing.carrental.api.CarRequest;
+import psulej.dev.carsharing.carrental.api.CarSearchCriteria;
 import psulej.dev.carsharing.carrental.service.CarService;
 
 import jakarta.validation.Valid;
@@ -21,8 +22,8 @@ public class CarController {
     private final CarService carService;
 
     @GetMapping
-    public ResponseEntity<Page<Car>> getAllCars(Pageable pageable) {
-        return ResponseEntity.ok(carService.getAllCars(pageable));
+    public ResponseEntity<Page<Car>> getCarsPage(CarSearchCriteria searchCriteria, Pageable pageable) {
+        return ResponseEntity.ok(carService.getCarsPage(searchCriteria, pageable));
     }
 
     @GetMapping("/{carId}")

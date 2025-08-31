@@ -12,6 +12,7 @@ import org.springframework.test.context.jdbc.SqlGroup;
 import psulej.dev.carsharing.TestcontainersConfiguration;
 import psulej.dev.carsharing.carrental.api.Client;
 import psulej.dev.carsharing.carrental.api.ClientRequest;
+import psulej.dev.carsharing.carrental.api.ClientSearchCriteria;
 import psulej.dev.carsharing.carrental.exception.ClientNotFoundException;
 
 import java.util.List;
@@ -46,28 +47,42 @@ class ClientServiceTest {
     private ClientService clientService;
 
     @Nested
-    class GetAllClientsTest {
+    class GetClientsPageTest {
 
         @Test
         void shouldReturnAllClientsPaged() {
             // when
-            var page = clientService.getAllClients(PageRequest.of(0, 10));
+            var page = clientService.getClientsPage(ClientSearchCriteria.empty(), PageRequest.of(0, 10));
 
             // then
-            List<Client> expectedClients = List.of(
+            List<Client> expected = List.of(
                     new Client(1L, "John", "Doe", "john.doe@example.com"),
                     new Client(2L, "Jane", "Smith", "jane.smith@example.com")
             );
-            assertThat(page.getContent()).containsExactlyInAnyOrderElementsOf(expectedClients);
+
+            assertThat(page.getContent()).containsExactlyElementsOf(expected);
         }
 
         @Test
         void shouldReturnEmptyPageWhenPageOutOfRange() {
             // when
-            var page = clientService.getAllClients(PageRequest.of(10, 5));
+            var page = clientService.getClientsPage(ClientSearchCriteria.empty(), PageRequest.of(10, 5));
 
             // then
             assertThat(page.getContent()).isEmpty();
+        }
+
+        @Test
+        void shouldFilterClientsBySearchPhrase() {
+            // when
+            ClientSearchCriteria criteria = new ClientSearchCriteria("Jane");
+            var page = clientService.getClientsPage(criteria, PageRequest.of(0, 10));
+
+            // then
+            List<Client> expected = List.of(
+                    new Client(2L, "Jane", "Smith", "jane.smith@example.com")
+            );
+            assertThat(page.getContent()).containsExactlyElementsOf(expected);
         }
     }
 

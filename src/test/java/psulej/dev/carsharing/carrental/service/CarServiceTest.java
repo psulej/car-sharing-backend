@@ -12,6 +12,7 @@ import org.springframework.test.context.jdbc.SqlGroup;
 import psulej.dev.carsharing.TestcontainersConfiguration;
 import psulej.dev.carsharing.carrental.api.Car;
 import psulej.dev.carsharing.carrental.api.CarRequest;
+import psulej.dev.carsharing.carrental.api.CarSearchCriteria;
 import psulej.dev.carsharing.carrental.domain.CarStatus;
 import psulej.dev.carsharing.carrental.exception.CarNotFoundException;
 
@@ -54,12 +55,12 @@ class CarServiceTest {
     private CarService carService;
 
     @Nested
-    class GetAllCarsTest {
+    class GetCarsPageTest {
 
         @Test
         void shouldReturnAllCarsPaged() {
             // when
-            var page = carService.getAllCars(PageRequest.of(0, 10));
+            var page = carService.getCarsPage(CarSearchCriteria.empty(), PageRequest.of(0, 10));
 
             // then
             List<Car> expectedCars = List.of(
@@ -72,10 +73,25 @@ class CarServiceTest {
         @Test
         void shouldReturnEmptyPageWhenPageOutOfRange() {
             // when
-            var page = carService.getAllCars(PageRequest.of(10, 5));
+            var page = carService.getCarsPage(CarSearchCriteria.empty(), PageRequest.of(10, 5));
 
             // then
             assertThat(page.getContent()).isEmpty();
+        }
+
+        @Test
+        void shouldFilterCarsBySearchPhrase() {
+            // given
+            CarSearchCriteria criteria = new CarSearchCriteria("BMW");
+
+            // when
+            var page = carService.getCarsPage(criteria, PageRequest.of(0, 10));
+
+            // then
+            List<Car> expectedCars = List.of(
+                    new Car(1L, "BMW", "X5", new BigDecimal("300.0").setScale(1, RoundingMode.HALF_UP), CarStatus.AVAILABLE)
+            );
+            assertThat(page.getContent()).containsExactlyElementsOf(expectedCars);
         }
     }
 

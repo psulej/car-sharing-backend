@@ -3,10 +3,13 @@ package psulej.dev.carsharing.carrental.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import psulej.dev.carsharing.carrental.api.Car;
 import psulej.dev.carsharing.carrental.api.CarRequest;
+import psulej.dev.carsharing.carrental.api.CarSearchCriteria;
 import psulej.dev.carsharing.carrental.domain.CarEntity;
 import psulej.dev.carsharing.carrental.domain.CarStatus;
 import psulej.dev.carsharing.carrental.exception.CarNotFoundException;
@@ -28,8 +31,9 @@ public class CarService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Car> getAllCars(Pageable pageable) {
-        return carRepository.findAll(pageable).map(this::map);
+    public Page<Car> getCarsPage(final CarSearchCriteria searchCriteria, Pageable pageable) {
+        Specification<CarEntity> specification = createSearchCriteriaSpecification(searchCriteria);
+        return carRepository.findAll(specification, pageable).map(this::map);
     }
 
     @Transactional
@@ -86,5 +90,18 @@ public class CarService {
                 entity.getPricePerDay().setScale(1, RoundingMode.HALF_UP),
                 entity.getStatus()
         );
+    }
+
+    private Specification<CarEntity> createSearchCriteriaSpecification(final CarSearchCriteria searchCriteria) {
+        return (root, query, cb) -> {
+            if (StringUtils.hasText(searchCriteria.phrase())) {
+                String pattern = "%" + searchCriteria.phrase().toLowerCase() + "%";
+                return cb.or(
+                        cb.like(cb.lower(root.get("brand")), pattern),
+                        cb.like(cb.lower(root.get("model")), pattern)
+                );
+            }
+            return cb.conjunction();
+        };
     }
 }

@@ -3,10 +3,13 @@ package psulej.dev.carsharing.carrental.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import psulej.dev.carsharing.carrental.api.Client;
 import psulej.dev.carsharing.carrental.api.ClientRequest;
+import psulej.dev.carsharing.carrental.api.ClientSearchCriteria;
 import psulej.dev.carsharing.carrental.domain.ClientEntity;
 import psulej.dev.carsharing.carrental.exception.ClientNotFoundException;
 import psulej.dev.carsharing.carrental.repository.ClientRepository;
@@ -18,8 +21,9 @@ public class ClientService {
     private final ClientRepository clientRepository;
 
     @Transactional(readOnly = true)
-    public Page<Client> getAllClients(Pageable pageable) {
-        return clientRepository.findAll(pageable).map(this::map);
+    public Page<Client> getClientsPage(ClientSearchCriteria searchCriteria, Pageable pageable) {
+        Specification<ClientEntity> specification = createSearchCriteriaSpecification(searchCriteria);
+        return clientRepository.findAll(specification, pageable).map(this::map);
     }
 
     @Transactional(readOnly = true)
@@ -65,6 +69,20 @@ public class ClientService {
                 entity.getLastName(),
                 entity.getEmail()
         );
+    }
+
+    private Specification<ClientEntity> createSearchCriteriaSpecification(final ClientSearchCriteria searchCriteria) {
+        return (root, query, cb) -> {
+            if (StringUtils.hasText(searchCriteria.phrase())) {
+                String pattern = "%" + searchCriteria.phrase().toLowerCase() + "%";
+                return cb.or(
+                        cb.like(cb.lower(root.get("firstName")), pattern),
+                        cb.like(cb.lower(root.get("lastName")), pattern),
+                        cb.like(cb.lower(root.get("email")), pattern)
+                );
+            }
+            return cb.conjunction();
+        };
     }
 }
 

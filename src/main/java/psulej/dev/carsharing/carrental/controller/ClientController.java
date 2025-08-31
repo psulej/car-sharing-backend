@@ -1,5 +1,6 @@
 package psulej.dev.carsharing.carrental.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,9 +9,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import psulej.dev.carsharing.carrental.api.Client;
 import psulej.dev.carsharing.carrental.api.ClientRequest;
+import psulej.dev.carsharing.carrental.api.ClientSearchCriteria;
 import psulej.dev.carsharing.carrental.service.ClientService;
-
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/clients")
@@ -21,8 +21,8 @@ public class ClientController {
     private final ClientService clientService;
 
     @GetMapping
-    public ResponseEntity<Page<Client>> getAllClients(Pageable pageable) {
-        return ResponseEntity.ok(clientService.getAllClients(pageable));
+    public ResponseEntity<Page<Client>> getClientsPage(ClientSearchCriteria searchCriteria, Pageable pageable) {
+        return ResponseEntity.ok(clientService.getClientsPage(searchCriteria, pageable));
     }
 
     @GetMapping("/{clientId}")

@@ -17,6 +17,7 @@ import psulej.dev.carsharing.account.security.AuthenticationService;
 import psulej.dev.carsharing.account.security.SecurityConfiguration;
 import psulej.dev.carsharing.carrental.api.Client;
 import psulej.dev.carsharing.carrental.api.ClientRequest;
+import psulej.dev.carsharing.carrental.api.ClientSearchCriteria;
 import psulej.dev.carsharing.carrental.service.ClientService;
 import psulej.dev.carsharing.config.SerializationConfiguration;
 
@@ -49,7 +50,7 @@ class ClientControllerTest {
 
     @Test
     void shouldReturnOkStatusCodeAndPageOfClients() throws Exception {
-        when(clientService.getAllClients(any())).thenReturn(
+        when(clientService.getClientsPage(any(), any())).thenReturn(
                 new PageImpl<>(
                         List.of(
                                 new Client(1L, "John", "Doe", "john@example.com"),
@@ -61,7 +62,7 @@ class ClientControllerTest {
         );
 
         mockMvc.perform(
-                        get("/api/clients?page=0&size=2")
+                        get("/api/clients?page=0&size=2&phrase=@example")
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 )
@@ -93,7 +94,7 @@ class ClientControllerTest {
                                 """
                 ));
 
-        verify(clientService).getAllClients(PageRequest.of(0, 2, Sort.unsorted()));
+        verify(clientService).getClientsPage(new ClientSearchCriteria("@example"), PageRequest.of(0, 2, Sort.unsorted()));
     }
 
     @Test
