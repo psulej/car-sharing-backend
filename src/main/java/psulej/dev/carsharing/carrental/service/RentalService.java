@@ -35,7 +35,7 @@ public class RentalService {
 
     @Transactional
     public Rental createRental(RentalRequest request) {
-        CarEntity car = carRepository.findByIdLocked(request.carId())
+        CarEntity car = carRepository.findByIdWithLock(request.carId())
                 .orElseThrow(() -> new CarNotFoundException(request.carId()));
 
         if (car.getStatus() == CarStatus.RENTED) {

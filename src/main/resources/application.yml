@@ -11,6 +11,8 @@ spring:
     user: ${spring.datasource.username}
     password: ${spring.datasource.password}
     validate-migration-naming: true
+    fail-on-missing-locations: true
+    locations: classpath:db/migration/common
   jpa:
     hibernate:
       ddl-auto: validate
