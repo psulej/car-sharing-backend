@@ -181,7 +181,7 @@ class CarControllerTest {
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 )
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
 
         verify(carService).removeCar(carId);
     }

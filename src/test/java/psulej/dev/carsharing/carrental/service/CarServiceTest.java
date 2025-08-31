@@ -4,37 +4,49 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlGroup;
+import psulej.dev.carsharing.TestcontainersConfiguration;
 import psulej.dev.carsharing.carrental.api.Car;
 import psulej.dev.carsharing.carrental.api.CarRequest;
 import psulej.dev.carsharing.carrental.domain.CarStatus;
 import psulej.dev.carsharing.carrental.exception.CarNotFoundException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
+@Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 @SqlGroup({
         @Sql(
-                statements = "DELETE FROM cars; ALTER SEQUENCE cars_id_seq RESTART WITH 1;",
+                statements =
+                        // @formatter:off
+                        """
+                            ALTER SEQUENCE car_id_seq RESTART WITH 100;
+                            INSERT INTO car (id, brand, model, price_per_day, status) VALUES 
+                            (1, 'BMW', 'X5', 300.0, 'AVAILABLE'),
+                            (2, 'Audi', 'A4', 250.0, 'RENTED');
+                        """,
+                        // @formatter:on
                 executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
         ),
         @Sql(
                 statements =
+                        // @formatter:off
                         """
-                            INSERT INTO cars (id, brand, model, price_per_day, status) VALUES 
-                            (1, 'BMW', 'X5', 300.0, 'AVAILABLE'),
-                            (2, 'Audi', 'A4', 250.0, 'RENTED');
+                            DELETE FROM car; 
                         """,
-                executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
-        )
+                        // @formatter:on
+                executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD
+        ),
 })
 class CarServiceTest {
 
@@ -51,10 +63,10 @@ class CarServiceTest {
 
             // then
             List<Car> expectedCars = List.of(
-                    new Car(1L, "BMW", "X5", new BigDecimal("300.0"), CarStatus.AVAILABLE),
-                    new Car(2L, "Audi", "A4", new BigDecimal("250.0"), CarStatus.RENTED)
+                    new Car(1L, "BMW", "X5", new BigDecimal("300.0").setScale(1, RoundingMode.HALF_UP), CarStatus.AVAILABLE),
+                    new Car(2L, "Audi", "A4", new BigDecimal("250.0").setScale(1, RoundingMode.HALF_UP), CarStatus.RENTED)
             );
-            assertThat(page.getContent()).containsExactlyInAnyOrderElementsOf(expectedCars);
+            assertThat(page.getContent()).containsExactlyElementsOf(expectedCars);
         }
 
         @Test
@@ -100,7 +112,7 @@ class CarServiceTest {
             Car newCar = carService.addCar(request);
 
             // then
-            assertThat(newCar).isEqualTo(new Car(3L, "Mercedes", "CLA", new BigDecimal("200.0"), CarStatus.AVAILABLE));
+            assertThat(newCar).isEqualTo(new Car(100L, "Mercedes", "CLA", new BigDecimal("200.0"), CarStatus.AVAILABLE));
         }
 
         @Test
@@ -114,10 +126,40 @@ class CarServiceTest {
             Car added2 = carService.addCar(car2);
 
             // then
-            assertThat(added1.carId()).isEqualTo(3L);
-            assertThat(added2.carId()).isEqualTo(4L);
+            assertThat(added1.carId()).isEqualTo(100L);
+            assertThat(added2.carId()).isEqualTo(101L);
         }
     }
+
+    @Nested
+    class UpdateCarTest {
+
+        @Test
+        void shouldUpdateCar() {
+            // given
+            CarRequest updateRequest = new CarRequest("BMW", "X6", new BigDecimal("320.0"));
+
+            // when
+            Car updated = carService.updateCar(1L, updateRequest);
+
+            // then
+            assertThat(updated).isEqualTo(
+                    new Car(1L, "BMW", "X6", new BigDecimal("320.0"), CarStatus.AVAILABLE)
+            );
+        }
+
+        @Test
+        void shouldThrowCarNotFoundWhenUpdatingNonExistingCar() {
+            // given
+            CarRequest updateRequest = new CarRequest("Non", "Existing", new BigDecimal("100.0"));
+
+            // when // then
+            assertThatThrownBy(() -> carService.updateCar(999L, updateRequest))
+                    .isInstanceOf(CarNotFoundException.class)
+                    .hasMessageContaining("999");
+        }
+    }
+
 
     @Nested
     class RemoveCarTest {
@@ -176,7 +218,7 @@ class CarServiceTest {
         @Test
         void shouldIdempotentlyMarkAlreadyRentedCar() {
             // when
-            carService.markAsRented(2L); // already RENTED
+            carService.markAsRented(2L);
             Car updated = carService.getCarById(2L);
 
             // then
@@ -207,7 +249,7 @@ class CarServiceTest {
         @Test
         void shouldIdempotentlyMarkAlreadyAvailableCar() {
             // when
-            carService.markAsAvailable(1L); // already AVAILABLE
+            carService.markAsAvailable(1L);
             Car updated = carService.getCarById(1L);
 
             // then

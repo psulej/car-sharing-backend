@@ -15,7 +15,7 @@ public class ApplicationExceptionHandler {
         log.warn("ApplicationException occurred: {}", applicationException.getMessage());
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorDetails(HttpStatus.BAD_REQUEST.value(), applicationException.getCode().name(), applicationException.getMessage()));
+                .body(new ErrorDetails(HttpStatus.BAD_REQUEST.value(), applicationException.getCode().name(), applicationException.getMessage(), applicationException.getParams()));
     }
 
 }

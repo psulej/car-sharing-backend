@@ -12,6 +12,8 @@ import psulej.dev.carsharing.carrental.domain.CarStatus;
 import psulej.dev.carsharing.carrental.exception.CarNotFoundException;
 import psulej.dev.carsharing.carrental.repository.CarRepository;
 
+import java.math.RoundingMode;
+
 @Service
 @RequiredArgsConstructor
 public class CarService {
@@ -22,13 +24,12 @@ public class CarService {
     public Car getCarById(long carId) {
         return carRepository.findById(carId)
                 .map(this::map)
-                .orElseThrow(CarNotFoundException::new);
+                .orElseThrow(() -> new CarNotFoundException(carId));
     }
 
     @Transactional(readOnly = true)
     public Page<Car> getAllCars(Pageable pageable) {
-        return carRepository.findAll(pageable)
-                .map(this::map);
+        return carRepository.findAll(pageable).map(this::map);
     }
 
     @Transactional
@@ -39,14 +40,25 @@ public class CarService {
                 .pricePerDay(request.pricePerDay())
                 .status(CarStatus.AVAILABLE)
                 .build();
-
         return map(carRepository.save(entity));
+    }
+
+    @Transactional
+    public Car updateCar(long carId, CarRequest request) {
+        CarEntity updated = carRepository.findById(carId)
+                .map(car -> car.toBuilder()
+                        .brand(request.brand())
+                        .model(request.model())
+                        .pricePerDay(request.pricePerDay())
+                        .build())
+                .orElseThrow(() -> new CarNotFoundException(carId));
+        return map(carRepository.save(updated));
     }
 
     @Transactional
     public void removeCar(long carId) {
         CarEntity entity = carRepository.findById(carId)
-                .orElseThrow(CarNotFoundException::new);
+                .orElseThrow(() -> new CarNotFoundException(carId));
         carRepository.delete(entity);
     }
 
@@ -54,7 +66,7 @@ public class CarService {
     public Car markAsRented(long carId) {
         CarEntity updated = carRepository.findById(carId)
                 .map(car -> car.toBuilder().status(CarStatus.RENTED).build())
-                .orElseThrow(CarNotFoundException::new);
+                .orElseThrow(() -> new CarNotFoundException(carId));
         return map(carRepository.save(updated));
     }
 
@@ -62,7 +74,7 @@ public class CarService {
     public Car markAsAvailable(long carId) {
         CarEntity updated = carRepository.findById(carId)
                 .map(car -> car.toBuilder().status(CarStatus.AVAILABLE).build())
-                .orElseThrow(CarNotFoundException::new);
+                .orElseThrow(() -> new CarNotFoundException(carId));
         return map(carRepository.save(updated));
     }
 
@@ -71,7 +83,7 @@ public class CarService {
                 entity.getId(),
                 entity.getBrand(),
                 entity.getModel(),
-                entity.getPricePerDay(),
+                entity.getPricePerDay().setScale(1, RoundingMode.HALF_UP),
                 entity.getStatus()
         );
     }

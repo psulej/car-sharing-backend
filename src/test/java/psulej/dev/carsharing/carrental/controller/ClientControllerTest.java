@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static psulej.dev.carsharing.utils.HttpHeadersBuilder.withBearerToken;
 
 @WebMvcTest(ClientController.class)
-@Import({ SecurityConfiguration.class, SerializationConfiguration.class })
+@Import({SecurityConfiguration.class, SerializationConfiguration.class})
 @ActiveProfiles("test")
 class ClientControllerTest {
 
@@ -68,29 +68,29 @@ class ClientControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         """
-                        {
-                          "content": [
-                            {
-                              "clientId": 1,
-                              "firstName": "John",
-                              "lastName": "Doe",
-                              "email": "john@example.com"
-                            },
-                            {
-                              "clientId": 2,
-                              "firstName": "Jane",
-                              "lastName": "Smith",
-                              "email": "jane@example.com"
-                            }
-                          ],
-                          "page": {
-                            "size": 2,
-                            "number": 0,
-                            "totalElements": 10,
-                            "totalPages": 5
-                          }
-                        }
-                        """
+                                {
+                                  "content": [
+                                    {
+                                      "clientId": 1,
+                                      "firstName": "John",
+                                      "lastName": "Doe",
+                                      "email": "john@example.com"
+                                    },
+                                    {
+                                      "clientId": 2,
+                                      "firstName": "Jane",
+                                      "lastName": "Smith",
+                                      "email": "jane@example.com"
+                                    }
+                                  ],
+                                  "page": {
+                                    "size": 2,
+                                    "number": 0,
+                                    "totalElements": 10,
+                                    "totalPages": 5
+                                  }
+                                }
+                                """
                 ));
 
         verify(clientService).getAllClients(PageRequest.of(0, 2, Sort.unsorted()));
@@ -111,13 +111,13 @@ class ClientControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         """
-                        {
-                          "clientId": 1,
-                          "firstName": "John",
-                          "lastName": "Doe",
-                          "email": "john@example.com"
-                        }
-                        """
+                                {
+                                  "clientId": 1,
+                                  "firstName": "John",
+                                  "lastName": "Doe",
+                                  "email": "john@example.com"
+                                }
+                                """
                 ));
 
         verify(clientService).getClientById(clientId);
@@ -135,23 +135,23 @@ class ClientControllerTest {
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                                 .content("""
-                                 {
-                                   "firstName": "John",
-                                   "lastName": "Doe",
-                                   "email": "john@example.com"
-                                 }
-                                 """)
+                                        {
+                                          "firstName": "John",
+                                          "lastName": "Doe",
+                                          "email": "john@example.com"
+                                        }
+                                        """)
                 )
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         """
-                        {
-                          "clientId": 1,
-                          "firstName": "John",
-                          "lastName": "Doe",
-                          "email": "john@example.com"
-                        }
-                        """
+                                {
+                                  "clientId": 1,
+                                  "firstName": "John",
+                                  "lastName": "Doe",
+                                  "email": "john@example.com"
+                                }
+                                """
                 ));
 
         verify(clientService).addClient(any());
@@ -170,23 +170,23 @@ class ClientControllerTest {
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                                 .content("""
-                                 {
-                                   "firstName": "John",
-                                   "lastName": "Doe",
-                                   "email": "john@example.com"
-                                 }
-                                 """)
+                                        {
+                                          "firstName": "John",
+                                          "lastName": "Doe",
+                                          "email": "john@example.com"
+                                        }
+                                        """)
                 )
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         """
-                        {
-                          "clientId": 1,
-                          "firstName": "John",
-                          "lastName": "Doe",
-                          "email": "john@example.com"
-                        }
-                        """
+                                {
+                                  "clientId": 1,
+                                  "firstName": "John",
+                                  "lastName": "Doe",
+                                  "email": "john@example.com"
+                                }
+                                """
                 ));
 
         verify(clientService).updateClient(eq(clientId), any());
@@ -202,7 +202,7 @@ class ClientControllerTest {
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 )
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
 
         verify(clientService).removeClient(clientId);
     }

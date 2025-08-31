@@ -3,43 +3,49 @@ package psulej.dev.carsharing.carrental.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
 import psulej.dev.carsharing.carrental.api.Client;
 import psulej.dev.carsharing.carrental.api.ClientRequest;
 import psulej.dev.carsharing.carrental.service.ClientService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/clients")
 @RequiredArgsConstructor
+@Validated
 public class ClientController {
 
     private final ClientService clientService;
 
     @GetMapping
-    public Page<Client> getAllClients(Pageable pageable) {
-        return clientService.getAllClients(pageable);
+    public ResponseEntity<Page<Client>> getAllClients(Pageable pageable) {
+        return ResponseEntity.ok(clientService.getAllClients(pageable));
     }
 
     @GetMapping("/{clientId}")
-    public Client getClientById(@PathVariable long clientId) {
-        return clientService.getClientById(clientId);
+    public ResponseEntity<Client> getClientById(@PathVariable long clientId) {
+        return ResponseEntity.ok(clientService.getClientById(clientId));
     }
 
     @PostMapping
-    public Client addClient(@RequestBody @Valid ClientRequest request) {
-        return clientService.addClient(request);
+    public ResponseEntity<Client> addClient(@Valid @RequestBody ClientRequest request) {
+        return ResponseEntity.ok(clientService.addClient(request));
     }
 
     @PutMapping("/{clientId}")
-    public Client updateClient(@PathVariable long clientId, @RequestBody @Valid ClientRequest request) {
-        return clientService.updateClient(clientId, request);
+    public ResponseEntity<Client> updateClient(
+            @PathVariable long clientId,
+            @Valid @RequestBody ClientRequest request
+    ) {
+        return ResponseEntity.ok(clientService.updateClient(clientId, request));
     }
 
     @DeleteMapping("/{clientId}")
-    public void removeClient(@PathVariable long clientId) {
+    public ResponseEntity<Void> removeClient(@PathVariable long clientId) {
         clientService.removeClient(clientId);
+        return ResponseEntity.noContent().build();
     }
 }
-

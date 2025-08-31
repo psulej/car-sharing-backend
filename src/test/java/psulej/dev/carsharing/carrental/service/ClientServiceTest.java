@@ -4,10 +4,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlGroup;
+import psulej.dev.carsharing.TestcontainersConfiguration;
 import psulej.dev.carsharing.carrental.api.Client;
 import psulej.dev.carsharing.carrental.api.ClientRequest;
 import psulej.dev.carsharing.carrental.exception.ClientNotFoundException;
@@ -18,21 +20,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
+@Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 @SqlGroup({
         @Sql(
-                statements = "DELETE FROM clients; ALTER SEQUENCE clients_id_seq RESTART WITH 1;",
-                executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
-        ),
-        @Sql(
                 statements =
+                        // @formatter:off
                         """
-                            INSERT INTO clients (id, first_name, last_name, email) VALUES 
+                            ALTER SEQUENCE client_id_seq RESTART WITH 100;
+                            INSERT INTO client (id, first_name, last_name, email) VALUES 
                             (1, 'John', 'Doe', 'john.doe@example.com'),
                             (2, 'Jane', 'Smith', 'jane.smith@example.com');
                         """,
+                        // @formatter:off
                 executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
-        )
+        ),
+        @Sql(
+                statements = "DELETE FROM client;",
+                executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD
+        ),
 })
 class ClientServiceTest {
 
@@ -98,7 +104,7 @@ class ClientServiceTest {
             Client newClient = clientService.addClient(request);
 
             // then
-            assertThat(newClient).isEqualTo(new Client(3L, "Alice", "Johnson", "alice.johnson@example.com"));
+            assertThat(newClient).isEqualTo(new Client(100L, "Alice", "Johnson", "alice.johnson@example.com"));
         }
 
         @Test
@@ -112,8 +118,37 @@ class ClientServiceTest {
             Client added2 = clientService.addClient(c2);
 
             // then
-            assertThat(added1.clientId()).isEqualTo(3L);
-            assertThat(added2.clientId()).isEqualTo(4L);
+            assertThat(added1.clientId()).isEqualTo(100L);
+            assertThat(added2.clientId()).isEqualTo(101L);
+        }
+    }
+
+    @Nested
+    class UpdateClientTest {
+
+        @Test
+        void shouldUpdateClient() {
+            // given
+            ClientRequest updateRequest = new ClientRequest("John", "Updated", "john.updated@example.com");
+
+            // when
+            Client updated = clientService.updateClient(1L, updateRequest);
+
+            // then
+            assertThat(updated).isEqualTo(
+                    new Client(1L, "John", "Updated", "john.updated@example.com")
+            );
+        }
+
+        @Test
+        void shouldThrowClientNotFoundWhenUpdatingNonExistingClient() {
+            // given
+            ClientRequest updateRequest = new ClientRequest("Non", "Existing", "non.existing@example.com");
+
+            // when // then
+            assertThatThrownBy(() -> clientService.updateClient(999L, updateRequest))
+                    .isInstanceOf(ClientNotFoundException.class)
+                    .hasMessageContaining("999");
         }
     }
 

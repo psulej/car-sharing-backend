@@ -26,7 +26,7 @@ public class ClientService {
     public Client getClientById(long clientId) {
         return clientRepository.findById(clientId)
                 .map(this::map)
-                .orElseThrow(ClientNotFoundException::new);
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
     }
 
     @Transactional
@@ -47,14 +47,14 @@ public class ClientService {
                         .lastName(request.lastName())
                         .email(request.email())
                         .build())
-                .orElseThrow(ClientNotFoundException::new);
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
         return map(clientRepository.save(updated));
     }
 
     @Transactional
     public void removeClient(long clientId) {
         ClientEntity entity = clientRepository.findById(clientId)
-                .orElseThrow(ClientNotFoundException::new);
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
         clientRepository.delete(entity);
     }
 
