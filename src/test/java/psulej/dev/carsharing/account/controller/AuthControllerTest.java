@@ -40,7 +40,7 @@ class AuthControllerTest {
     }
 
     @Test
-    void givenInvalidCredentials_shouldReturnForbiddenStatusCode() throws Exception {
+    void givenInvalidCredentials_shouldReturnUnauthorizedStatusCode() throws Exception {
         mockMvc.perform(
                         post("/api/auth/login")
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -53,7 +53,7 @@ class AuthControllerTest {
                                                 """
                                 )
                 )
-                .andExpect(status().isForbidden())
+                .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("token").doesNotExist());
     }
 }
