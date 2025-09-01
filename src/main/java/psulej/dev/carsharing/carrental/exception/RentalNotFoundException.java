@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class RentalNotFoundException extends ApplicationException {
 
-    public RentalNotFoundException(long rentalId) {
-        super(ApplicationExceptionCode.RENTAL_NOT_FOUND, Map.of("rentalId", rentalId));
+    public RentalNotFoundException(long carId) {
+        super(ApplicationExceptionCode.RENTAL_NOT_FOUND, Map.of("carId", carId));
     }
 }

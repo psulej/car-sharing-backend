@@ -69,7 +69,7 @@ class RentalServiceTest {
         @Test
         void shouldReturnRentalById() {
             // when
-            Rental fetched = rentalService.getRentalById(10L);
+            Rental fetched = rentalService.getRentalByCarId(10L);
 
             assertThat(fetched).isEqualTo(new Rental(
                     10L,
@@ -83,7 +83,7 @@ class RentalServiceTest {
 
         @Test
         void shouldThrowWhenRentalDoesNotExist() {
-            assertThatThrownBy(() -> rentalService.getRentalById(999L))
+            assertThatThrownBy(() -> rentalService.getRentalByCarId(999L))
                     .isInstanceOf(RentalNotFoundException.class)
                     .hasMessageContaining("999");
         }

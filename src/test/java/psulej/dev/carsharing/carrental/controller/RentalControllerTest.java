@@ -59,7 +59,7 @@ class RentalControllerTest {
                 Instant.parse("2025-09-05T10:00:00Z"),
                 new BigDecimal("1200.0")
         );
-        when(rentalService.getRentalById(1L)).thenReturn(rental);
+        when(rentalService.getRentalByCarId(1L)).thenReturn(rental);
 
         // when / then
         mockMvc.perform(

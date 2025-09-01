@@ -27,10 +27,10 @@ public class RentalService {
     private final ClientRepository clientRepository;
 
     @Transactional(readOnly = true)
-    public Rental getRentalById(long rentalId) {
-        return rentalRepository.findById(rentalId)
+    public Rental getRentalByCarId(long carId) {
+        return rentalRepository.findByCarId(carId)
                 .map(this::map)
-                .orElseThrow(() -> new RentalNotFoundException(rentalId));
+                .orElseThrow(() -> new RentalNotFoundException(carId));
     }
 
     @Transactional

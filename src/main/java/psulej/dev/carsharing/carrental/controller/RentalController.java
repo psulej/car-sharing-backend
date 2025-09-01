@@ -18,9 +18,9 @@ public class RentalController {
 
     private final RentalService rentalService;
 
-    @GetMapping("/{rentalId}")
-    public ResponseEntity<Rental> getRentalById(@PathVariable long rentalId) {
-        return ResponseEntity.ok(rentalService.getRentalById(rentalId));
+    @GetMapping("/cars/{carId}")
+    public ResponseEntity<Rental> getRentalById(@PathVariable long carId) {
+        return ResponseEntity.ok(rentalService.getRentalByCarId(carId));
     }
 
     @PostMapping
