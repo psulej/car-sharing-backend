@@ -2,7 +2,9 @@ package psulej.dev.carsharing.carrental.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +25,7 @@ public class ClientService {
     @Transactional(readOnly = true)
     public Page<Client> getClientsPage(ClientSearchCriteria searchCriteria, Pageable pageable) {
         Specification<ClientEntity> specification = createSearchCriteriaSpecification(searchCriteria);
-        return clientRepository.findAll(specification, pageable).map(this::map);
+        return clientRepository.findAll(specification, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("id"))).map(this::map);
     }
 
     @Transactional(readOnly = true)

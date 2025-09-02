@@ -2,7 +2,9 @@ package psulej.dev.carsharing.carrental.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +35,8 @@ public class CarService {
     @Transactional(readOnly = true)
     public Page<Car> getCarsPage(final CarSearchCriteria searchCriteria, Pageable pageable) {
         Specification<CarEntity> specification = createSearchCriteriaSpecification(searchCriteria);
-        return carRepository.findAll(specification, pageable).map(this::map);
+        return carRepository.findAll(specification, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("id")))
+                .map(this::map);
     }
 
     @Transactional
@@ -59,27 +62,12 @@ public class CarService {
         return map(carRepository.save(updated));
     }
 
+
     @Transactional
     public void removeCar(long carId) {
         CarEntity entity = carRepository.findById(carId)
                 .orElseThrow(() -> new CarNotFoundException(carId));
         carRepository.delete(entity);
-    }
-
-    @Transactional
-    public Car markAsRented(long carId) {
-        CarEntity updated = carRepository.findById(carId)
-                .map(car -> car.toBuilder().status(CarStatus.RENTED).build())
-                .orElseThrow(() -> new CarNotFoundException(carId));
-        return map(carRepository.save(updated));
-    }
-
-    @Transactional
-    public Car markAsAvailable(long carId) {
-        CarEntity updated = carRepository.findById(carId)
-                .map(car -> car.toBuilder().status(CarStatus.AVAILABLE).build())
-                .orElseThrow(() -> new CarNotFoundException(carId));
-        return map(carRepository.save(updated));
     }
 
     private Car map(CarEntity entity) {

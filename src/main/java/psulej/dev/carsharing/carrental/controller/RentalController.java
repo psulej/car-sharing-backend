@@ -19,13 +19,19 @@ public class RentalController {
     private final RentalService rentalService;
 
     @GetMapping("/cars/{carId}")
-    public ResponseEntity<Rental> getRentalById(@PathVariable long carId) {
+    public ResponseEntity<Rental> getRentalByCarId(@PathVariable long carId) {
         return ResponseEntity.ok(rentalService.getRentalByCarId(carId));
     }
 
     @PostMapping
     public ResponseEntity<Rental> createRental(@Valid @RequestBody RentalRequest request) {
         return ResponseEntity.ok(rentalService.createRental(request));
+    }
+
+    @PostMapping("/{carId}")
+    public ResponseEntity<Void> finishRental(@PathVariable long carId) {
+        rentalService.finishRental(carId);
+        return ResponseEntity.ok().build();
     }
 }
 

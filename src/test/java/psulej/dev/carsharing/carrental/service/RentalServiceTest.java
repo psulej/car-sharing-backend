@@ -11,6 +11,7 @@ import org.springframework.test.context.jdbc.SqlGroup;
 import psulej.dev.carsharing.TestcontainersConfiguration;
 import psulej.dev.carsharing.carrental.api.Rental;
 import psulej.dev.carsharing.carrental.api.RentalRequest;
+import psulej.dev.carsharing.carrental.domain.CarStatus;
 import psulej.dev.carsharing.carrental.exception.*;
 
 import java.math.BigDecimal;
@@ -63,13 +64,17 @@ class RentalServiceTest {
     @Autowired
     private RentalService rentalService;
 
+
+    @Autowired
+    private CarService carService;
+
     @Nested
     class GetRentalByIdTest {
 
         @Test
         void shouldReturnRentalById() {
             // when
-            Rental fetched = rentalService.getRentalByCarId(10L);
+            Rental fetched = rentalService.getRentalByCarId(5L);
 
             assertThat(fetched).isEqualTo(new Rental(
                     10L,
@@ -181,6 +186,40 @@ class RentalServiceTest {
 
             assertThatThrownBy(() -> rentalService.createRental(request))
                     .isInstanceOf(InvalidRentalRange.class);
+        }
+    }
+
+    @Nested
+    class FinishRentalTest {
+
+        @Test
+        void shouldFinishRentalSuccessfully() {
+            // given
+            long carId = 5L;
+
+            Rental rentalBefore = rentalService.getRentalByCarId(carId);
+            assertThat(rentalBefore).isNotNull();
+
+            // when
+            rentalService.finishRental(carId);
+
+            // then
+            assertThatThrownBy(() -> rentalService.getRentalByCarId(carId))
+                    .isInstanceOf(RentalNotFoundException.class)
+                    .hasMessageContaining(String.valueOf(carId));
+
+            assertThat(carService.getCarById(carId).status()).isEqualTo(CarStatus.AVAILABLE);
+        }
+
+        @Test
+        void shouldThrowWhenCarDoesNotExist() {
+            // given
+            long carId = 999L;
+
+            // when / then
+            assertThatThrownBy(() -> rentalService.finishRental(carId))
+                    .isInstanceOf(CarNotFoundException.class)
+                    .hasMessageContaining(String.valueOf(carId));
         }
     }
 }

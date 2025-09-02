@@ -3,6 +3,7 @@ package psulej.dev.carsharing.carrental.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import psulej.dev.carsharing.carrental.api.Car;
 import psulej.dev.carsharing.carrental.api.Rental;
 import psulej.dev.carsharing.carrental.api.RentalRequest;
 import psulej.dev.carsharing.carrental.domain.CarEntity;
@@ -68,6 +69,18 @@ public class RentalService {
         return map(saved);
     }
 
+    @Transactional
+    public void finishRental(long carId) {
+        markCarAsAvailable(carId);
+        rentalRepository.deleteByCarId(carId);
+    }
+
+    private CarEntity markCarAsAvailable(final long carId) {
+        return carRepository.findByIdWithLock(carId)
+                .map(car -> car.toBuilder().status(CarStatus.AVAILABLE).build())
+                .map(carRepository::save)
+                .orElseThrow(() -> new CarNotFoundException(carId));
+    }
 
     private Rental map(RentalEntity entity) {
         return new Rental(

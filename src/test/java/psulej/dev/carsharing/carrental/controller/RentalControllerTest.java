@@ -21,8 +21,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -63,7 +62,7 @@ class RentalControllerTest {
 
         // when / then
         mockMvc.perform(
-                        get("/api/rentals/1")
+                        get("/api/rentals/cars/1")
                                 .headers(withBearerToken(generateJwtToken()))
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 )
@@ -132,6 +131,23 @@ class RentalControllerTest {
                         """
                 ));
     }
+
+    @Test
+    void shouldFinishRental() throws Exception {
+        // given
+        long carId = 10L;
+
+        doNothing().when(rentalService).finishRental(carId);
+
+        // when / then
+        mockMvc.perform(
+                        post("/api/rentals/{carId}", carId)
+                                .headers(withBearerToken(generateJwtToken()))
+                                .contentType(MediaType.APPLICATION_JSON)
+                )
+                .andExpect(status().isOk());
+    }
+
 
     private String generateJwtToken() {
         return authenticationService.login(new LoginRequest("testuser1", "testuser1-secret")).token();
